@@ -72,13 +72,6 @@ jobs:
           VERSION=$(curl -sf "https://${{ env.TELEPORT_FQDN }}/webapi/find" | jq -r '.auto_update.tools_version // .server_version')
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Teleport binaries
-        if: github.event_name != 'pull_request'
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
-        with:
-          path: ${{ runner.tool_cache }}/teleport
-          key: teleport-${{ steps.tp-version.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
-
       - name: Install Teleport
         if: github.event_name != 'pull_request'
         uses: teleport-actions/setup@b638ff596557cc3959eb6b5287d5e58e0c8ac6a6  # v1.1.1
@@ -229,10 +222,13 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           IMAGE=${{ env.ECR_REGISTRY }}/${{ env.IMAGE_NAME }}
-          if docker manifest inspect "$IMAGE:${{ steps.key.outputs.tag }}" > /dev/null 2>&1; then
-            echo "## ${IMAGE}:${{ steps.key.outputs.tag }} already exists, nothing changed (upstream ${{ steps.key.outputs.upstream }})" >> "$GITHUB_STEP_SUMMARY"
+          if docker manifest inspect "$IMAGE:${STEPS_KEY_OUTPUTS_TAG}" > /dev/null 2>&1; then
+            echo "## ${IMAGE}:${STEPS_KEY_OUTPUTS_TAG} already exists, nothing changed (upstream ${STEPS_KEY_OUTPUTS_UPSTREAM})" >> "$GITHUB_STEP_SUMMARY"
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+        env:
+          STEPS_KEY_OUTPUTS_TAG: ${{ steps.key.outputs.tag }}
+          STEPS_KEY_OUTPUTS_UPSTREAM: ${{ steps.key.outputs.upstream }}
 
       # BuildKit pushes only the layers ECR lacks (the stages above are cache
       # hits in the same builder); `docker push` from the fresh runner daemon
@@ -289,8 +285,11 @@ jobs:
             echo ""
             echo "| tag | |"
             echo "|---|---|"
-            echo "| \`${{ steps.key.outputs.tag }}\` | immutable |"
+            echo "| \`${STEPS_KEY_OUTPUTS_TAG}\` | immutable |"
             echo "| \`10\`, \`latest\` | moving |"
             echo ""
-            echo "**Digest (pin this in charts):** \`${{ steps.push.outputs.digest }}\`"
+            echo "**Digest (pin this in charts):** \`${STEPS_PUSH_OUTPUTS_DIGEST}\`"
           } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          STEPS_KEY_OUTPUTS_TAG: ${{ steps.key.outputs.tag }}
+          STEPS_PUSH_OUTPUTS_DIGEST: ${{ steps.push.outputs.digest }}

@@ -1,0 +1,16 @@
+# Upstream (dotnet/dotnet-monitor) files this fork does not run, deleted on purpose (issues-maestra#1858).
+# Nothing syncs this branch: sidecar-image.yml builds from a fresh upstream checkout (eng/maestra/README.md).
+# Whoever merges upstream into it by hand git-rms these paths again and reviews every new workflow.
+.github/actions/open-pr/action.yml
+.github/dependabot.yml
+.github/workflows/backport.yml
+.github/workflows/check-learning-path-links.yml
+.github/workflows/check-markdown-links.yml
+.github/workflows/cleanup-releases.yml
+.github/workflows/generate-release-notes.yml
+.github/workflows/post-release.yml
+.github/workflows/scan-for-to-do-comments.yml
+.github/workflows/submit-to-do-issue.yml
+.github/workflows/sync-branches.yml
+.github/workflows/update-release-version.yml
+.github/workflows/verify-dependabot-clearly-defined.yml
